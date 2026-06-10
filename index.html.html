@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC 2026 · ทายผลบอลโลก</title>
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{
+  --green:#1a6b3c;--green-mid:#2d8653;--green-light:#5cdb8e;
+  --gold:#c9a84c;--gold-light:#e6c66a;
+  --red:#c0392b;--red-light:#e57368;
+  --yellow:#d4a017;--yellow-light:#f0c649;
+  --bg:#0d1f14;--surface:#162b1d;--surface2:#1e3828;--border:#2a4a35;
+  --text:#e8f0eb;--text2:#8faa97;--text3:#567063;--white:#ffffff;
+  --radius:12px;--rsm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Thai',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:15px}
+
+/* CLOCK */
+.clock-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:6px 16px;text-align:center}
+.clock-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#clock-date{font-size:13px;color:var(--text2)}
+#clock-time{font-size:15px;font-weight:600;color:var(--gold);font-family:'IBM Plex Mono',monospace}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--surface) 0%,#0d2518 100%);border-bottom:1px solid var(--border);padding:0 16px;position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:54px;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-icon{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-text{font-size:15px;font-weight:600;color:var(--white)}
+.logo-sub{font-size:10px;color:var(--gold);font-family:'IBM Plex Mono',monospace}
+.nav-tabs{display:flex;gap:3px;background:var(--bg);border-radius:10px;padding:3px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-ms-overflow-style:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:6px 11px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:none;transition:all .2s;font-family:'IBM Plex Sans Thai',sans-serif;white-space:nowrap}
+.nav-tab.active{background:var(--green-mid);color:var(--white)}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:16px 14px 80px}
+
+/* SUB TABS */
+.sub-tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-ms-overflow-style:none}
+.sub-tabs::-webkit-scrollbar{display:none}
+.sub-tab{padding:9px 14px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:none;font-family:'IBM Plex Sans Thai',sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;white-space:nowrap}
+.sub-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.setup-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.setup-sub{font-size:14px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.input-group{margin-bottom:14px}
+.input-label{font-size:13px;color:var(--text2);margin-bottom:5px;display:block}
+.input-field{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-size:14px;font-family:'IBM Plex Sans Thai',sans-serif;padding:10px 13px;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:var(--green-mid)}
+.btn{border:none;border-radius:var(--rsm);padding:10px 18px;font-size:14px;font-weight:600;font-family:'IBM Plex Sans Thai',sans-serif;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-green{background:var(--green-mid);color:var(--white)}.btn-green:hover{background:var(--green)}
+.btn-gold{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3)}.btn-gold:hover{background:rgba(201,168,76,.25)}
+.btn-red{background:rgba(192,57,43,.12);color:var(--red-light);border:1px solid rgba(192,57,43,.3)}.btn-red:hover{background:rgba(192,57,43,.2)}
+.btn-gray{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}.btn-gray:hover{background:var(--border)}
+.btn-full{width:100%}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* GREETING */
+.greeting{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.greeting-name{font-size:18px;font-weight:600}
+.greeting-rank{font-size:14px;color:var(--text2);margin-top:4px}
+.greeting-champ{font-size:14px;color:var(--gold);margin-top:4px}
+.score-big{font-size:32px;font-weight:600;color:var(--gold);font-family:'IBM Plex Mono',monospace;line-height:1;text-align:right}
+.score-label{font-size:12px;color:var(--text3);text-align:right;margin-top:3px}
+
+/* CHAMPION PICK BUTTON (in greeting) */
+.champ-pick-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(201,168,76,.25),rgba(201,168,76,.12));border:1.5px solid var(--gold);color:var(--gold);padding:10px 16px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;transition:all .2s;box-shadow:0 2px 6px rgba(201,168,76,.15)}
+.champ-pick-btn:hover{background:linear-gradient(135deg,rgba(201,168,76,.35),rgba(201,168,76,.18));transform:translateY(-1px);box-shadow:0 4px 10px rgba(201,168,76,.25)}
+.champ-locked-text{font-size:15px;font-weight:600;color:var(--gold);display:inline-flex;align-items:center;gap:6px}
+.champ-locked-text.elim{color:var(--text3);text-decoration:line-through;opacity:.7}
+
+/* SECTION */
+.section-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* MATCH CARD */
+.match-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+.match-card.has-pred{border-color:var(--green-mid)}
+.match-card.closed{opacity:.85}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px}
+.mh-meta{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.mh-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mb{padding:13px 14px}
+.teams-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:12px}
+.team{text-align:center}
+.team-flag{font-size:30px;margin-bottom:4px;line-height:1}
+.team-name{font-size:12px;font-weight:500;color:var(--text2)}
+.team-code{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;letter-spacing:.05em}
+.vs-area{text-align:center}
+.vs-label{font-size:11px;color:var(--text3);margin-bottom:6px}
+.actual-score{font-size:22px;font-weight:600;color:var(--gold);font-family:'IBM Plex Mono',monospace}
+.score-inputs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.score-stepper{display:flex;flex-direction:column;align-items:center;gap:6px}
+.score-box{width:54px;height:54px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace;color:var(--white)}
+.score-box.changed{border-color:var(--green-mid);color:var(--green-mid)}
+.step-btns{display:flex;gap:4px}
+.step-btn{width:30px;height:30px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none;transition:all .15s}
+.step-btn:active{background:var(--green-mid);color:var(--white);transform:scale(.9)}
+.dash-sep{font-size:20px;color:var(--text3)}
+.pred-row{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:11px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.pred-info{font-size:12px;color:var(--text3);flex:1;min-width:120px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.badge-open{background:rgba(45,134,83,.2);color:var(--green-light)}
+.badge-closed{background:rgba(192,57,43,.15);color:var(--red-light)}
+.badge-done{background:rgba(201,168,76,.15);color:var(--gold)}
+.badge-mult{background:rgba(201,168,76,.18);border:1px solid rgba(201,168,76,.35);color:var(--gold);font-family:'IBM Plex Mono',monospace;font-weight:600}
+.badge-pts3{background:rgba(201,168,76,.2);color:var(--gold)}
+.badge-pts1{background:rgba(45,134,83,.2);color:var(--green-light)}
+.badge-pts0{background:rgba(192,57,43,.15);color:var(--red-light)}
+
+/* COUNTDOWN — 3 tiers */
+.countdown{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;font-family:'IBM Plex Mono',monospace}
+.cd-green{background:rgba(45,134,83,.15);color:var(--green-light);border:1px solid rgba(45,134,83,.3)}
+.cd-yellow{background:rgba(212,160,23,.15);color:var(--yellow-light);border:1px solid rgba(212,160,23,.35)}
+.cd-red{background:rgba(192,57,43,.2);color:var(--red-light);border:1px solid rgba(192,57,43,.4);animation:cdpulse 1.2s infinite}
+@keyframes cdpulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* LEADERBOARD */
+.lb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+.lb-row{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);gap:10px}
+.lb-row:last-child{border-bottom:none}
+.lb-row.me{background:rgba(45,134,83,.1)}
+.lb-rank-num{width:24px;font-size:14px;font-weight:700;color:var(--text2);font-family:'IBM Plex Mono',monospace;flex-shrink:0;text-align:center}
+.lb-rank-icon{width:26px;font-size:16px;flex-shrink:0;text-align:center}
+.lb-name{flex:1;font-size:14px;font-weight:500}
+.me-tag{font-size:10px;background:rgba(45,134,83,.25);color:var(--green-light);padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:500}
+.lb-champ{font-size:11px;color:var(--gold);margin-top:2px;display:flex;align-items:center;gap:3px}
+.lb-champ.elim{color:var(--text3);text-decoration:line-through}
+.lb-pts{font-size:19px;font-weight:600;color:var(--white);font-family:'IBM Plex Mono',monospace;text-align:right;line-height:1}
+.lb-sub{font-size:10px;color:var(--text3);margin-top:2px;text-align:right}
+
+/* SCORE TABLE */
+.table-wrap{overflow-x:auto;overflow-y:visible;margin-bottom:14px;border-radius:var(--radius);border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+
+/* COMBINED TABLE — adaptive viewport height, sticky header + footer */
+.combined-table-wrap{
+  overflow:auto;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  -webkit-overflow-scrolling:touch;
+  /* calc available viewport: 100vh - clock bar (~30) - header (54) - info box (~50) - margins (~40) */
+  max-height:calc(100vh - 200px);
+  min-height:300px;
+  background:var(--surface);
+  position:relative;
+}
+.combined-table-wrap .score-table thead th{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:var(--surface2);
+  box-shadow:0 1px 0 var(--border);
+}
+.combined-table-wrap .score-table thead th.match-col{
+  z-index:6; /* corner cell highest */
+  left:0;
+}
+.combined-table-wrap .score-table tbody td.match-col{
+  position:sticky;
+  left:0;
+  z-index:2;
+}
+.combined-table-wrap .score-table tr.total-row td{
+  position:sticky;
+  bottom:0;
+  z-index:5;
+  background:var(--surface2)!important;
+  box-shadow:0 -1px 0 var(--gold);
+}
+.combined-table-wrap .score-table tr.total-row td.match-col{
+  z-index:6;
+  left:0;
+}
+.combined-table-wrap .score-table tr.champion-row td{
+  z-index:1;
+}
+.combined-table-wrap .score-table tr.champion-row td.match-col{
+  z-index:2;
+  left:0;
+}
+.score-table{border-collapse:collapse;width:100%;font-size:14px;min-width:680px}
+.score-table th{background:var(--surface2);padding:10px 8px;text-align:center;border:1px solid var(--border);font-weight:600;color:var(--text2);white-space:nowrap;position:sticky;top:0;font-size:13px}
+.score-table th.match-col{text-align:left;min-width:260px;position:sticky;left:0;background:var(--surface2);z-index:2}
+.score-table th.player-col{min-width:60px;max-width:75px;font-size:12px}
+.score-table td{padding:9px 6px;border:1px solid var(--border);text-align:center;white-space:nowrap;font-size:14px}
+.score-table td.match-col{text-align:left;background:var(--surface);position:sticky;left:0;z-index:1;font-size:13px;line-height:1.4;min-width:260px;max-width:320px;white-space:nowrap;padding:9px 12px}
+.score-table tr:nth-child(even) td.match-col{background:var(--surface2)}
+.score-table tr:nth-child(even) td{background:rgba(30,56,40,.4)}
+.score-table tr.champion-row td{background:linear-gradient(180deg,rgba(201,168,76,.12),rgba(201,168,76,.06));font-weight:500}
+.score-table tr.champion-row td.match-col{background:linear-gradient(180deg,rgba(201,168,76,.15),rgba(201,168,76,.08))}
+.score-table tr.total-row td{background:var(--surface2)!important;font-weight:700;color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:16px;padding:11px 6px;border-top:2px solid var(--gold)}
+.score-table tr.total-row td.match-col{font-size:13px;color:var(--text)}
+.tc-exact{background:rgba(201,168,76,.22)!important;color:var(--gold);font-weight:600}
+.tc-ok{background:rgba(45,134,83,.18)!important;color:var(--green-light)}
+.tc-wrong{background:rgba(192,57,43,.12)!important;color:var(--red-light)}
+.tc-empty{color:var(--text3);font-size:12px}
+.tc-pending{color:var(--text2)}
+.tc-champ{font-size:12px;line-height:1.3;padding:7px 4px!important}
+.tc-champ.elim{color:var(--text3);text-decoration:line-through;opacity:.65}
+.tc-cell-sub{font-size:11px;display:block;opacity:.85;margin-top:2px}
+
+/* STATS */
+.stats-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.stats-mh{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stats-row{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:10px}
+.stats-row:last-child{border-bottom:none}
+.stats-name{width:110px;font-size:13px;font-weight:500;flex-shrink:0}
+.stats-pred{font-size:13px;font-family:'IBM Plex Mono',monospace;flex:1;color:var(--text2)}
+
+/* ADMIN */
+.admin-match{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.admin-mh{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.admin-mb{padding:13px 14px}
+.admin-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.admin-label{font-size:13px;color:var(--text2);width:90px;flex-shrink:0}
+.admin-input{background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-size:14px;font-family:'IBM Plex Mono',monospace;padding:8px 11px;outline:none;width:64px}
+.admin-input:focus{border-color:var(--green-mid)}
+.pred-chip{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 11px;font-size:12px;color:var(--text2);font-weight:500}
+.pred-chip.ex{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.08)}
+.pred-chip.ok{border-color:var(--green-mid);color:var(--green-light);background:rgba(45,134,83,.08)}
+.pred-chip.wr{border-color:rgba(192,57,43,.3);color:var(--red-light);background:rgba(192,57,43,.05)}
+.pred-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.pred-section{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.pred-section-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600}
+
+/* PREVIEW */
+.preview-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.preview-info{flex:1}
+.preview-teams{font-size:14px;font-weight:600}
+.preview-meta{font-size:12px;color:var(--text2);margin-top:3px}
+.preview-remove{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px 8px}
+.preview-remove:hover{color:var(--red-light)}
+
+/* PLAYER LINK */
+.link-row{display:flex;align-items:center;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);margin-bottom:6px;gap:10px;flex-wrap:wrap}
+.link-name{flex:1;font-size:14px;font-weight:500;min-width:80px}
+.link-url{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;flex:2;background:var(--bg);padding:6px 10px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:140px}
+
+/* CHAMP CARD */
+.champ-card{background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.04));border:1px solid rgba(201,168,76,.3);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.champ-title{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.champ-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:280px;overflow-y:auto;padding:4px}
+.champ-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:8px 10px;cursor:pointer;text-align:center;transition:all .15s;font-size:12px}
+.champ-item:hover{border-color:var(--gold)}
+.champ-item.selected{background:rgba(201,168,76,.2);border-color:var(--gold);color:var(--gold);font-weight:600}
+.champ-item.eliminated{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.champ-flag{font-size:18px;display:block;margin-bottom:2px}
+
+/* FORM GRID */
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 22px;border-radius:30px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s;white-space:nowrap;max-width:90vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.s{border-color:var(--green-mid);color:var(--green-light)}
+.toast.g{border-color:var(--gold);color:var(--gold)}
+.toast.e{border-color:var(--red);color:var(--red-light)}
+
+.empty{text-align:center;padding:32px 20px;color:var(--text3);font-size:13px}
+.page{display:none}.page.active{display:block}
+.sub-page{display:none}.sub-page.active{display:block}
+.info-box{background:rgba(45,134,83,.08);border:1px solid rgba(45,134,83,.2);border-radius:var(--rsm);padding:10px 14px;font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.6}
+.warn-box{background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.25);border-radius:var(--rsm);padding:10px 14px;font-size:12.5px;color:var(--yellow-light);margin-bottom:12px;line-height:1.6}
+select.input-field{cursor:pointer}
+
+/* mobile tweaks */
+@media (max-width:600px){
+  .header-inner{height:auto;padding:8px 0;flex-direction:column;align-items:stretch}
+  .nav-tabs{justify-content:flex-start}
+  .team-flag{font-size:26px}
+  .score-table th, .score-table td{padding:6px 5px;font-size:12px}
+  .score-table td.match-col{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- CLOCK -->
+<div class="clock-bar">
+  <div class="clock-inner">
+    <span id="clock-date"></span>
+    <span style="color:var(--text3)">·</span>
+    <span id="clock-time"></span>
+    <span style="font-size:11px;color:var(--text3)">(เวลาไทย)</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">⚽</div>
+      <div><div class="logo-text">WC 2026</div><div class="logo-sub">PREDICTOR</div></div>
+    </div>
+    <div class="nav-tabs" id="main-nav">
+      <button class="nav-tab active" onclick="showPage('predict',this)">ทายผล</button>
+      <button class="nav-tab" onclick="showPage('leaderboard',this)">อันดับ</button>
+      <button class="nav-tab" onclick="showPage('table',this)">ตารางรวมคะแนน</button>
+      <button class="nav-tab" onclick="showPage('stats',this)">สถิติ</button>
+      <button class="nav-tab" onclick="showPage('admin',this)">Admin</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ════════════ PAGE: ทายผล ════════════ -->
+<div class="page active" id="page-predict">
+  <div id="setup-area" class="card">
+    <div class="setup-title">👋 ยินดีต้อนรับ!</div>
+    <div class="setup-sub">เลือกชื่อของคุณเพื่อเริ่มทายผลบอลโลก 2026</div>
+    <div id="player-select-area" style="display:none">
+      <div class="input-group">
+        <label class="input-label">เลือกชื่อของคุณ</label>
+        <select class="input-field" id="player-select">
+          <option value="">-- เลือกชื่อ --</option>
+        </select>
+      </div>
+      <button class="btn btn-green btn-full" onclick="selectExistingPlayer()" style="margin-bottom:8px">เข้าสู่ระบบ →</button>
+      <button class="btn btn-gray btn-full" onclick="showNewPlayerForm()">หรือใส่ชื่อใหม่</button>
+    </div>
+    <div id="new-player-area">
+      <div class="input-group">
+        <label class="input-label">ชื่อของคุณ</label>
+        <input class="input-field" id="name-input" placeholder="เช่น สมชาย, แบงค์..." maxlength="20" onkeydown="if(event.key==='Enter')setPlayer()">
+      </div>
+      <button class="btn btn-green btn-full" onclick="setPlayer()">เริ่มทายผล →</button>
+    </div>
+  </div>
+
+  <div id="greeting-area" class="greeting" style="display:none">
+    <div style="flex:1;min-width:200px">
+      <div class="greeting-name" id="greeting-name"></div>
+      <div class="greeting-rank" id="greeting-rank"></div>
+      <div id="greeting-champ-area" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <div class="score-big" id="greeting-score">0</div>
+      <div class="score-label">คะแนนรวม</div>
+    </div>
+  </div>
+
+  <!-- Champion Picker Modal -->
+  <div id="champ-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:14px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);max-width:580px;width:100%;max-height:88vh;overflow:hidden;display:flex;flex-direction:column">
+      <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:17px;font-weight:600;color:var(--gold)">🏆 ทายแชมป์บอลโลก 2026</div>
+          <div id="champ-deadline-info" style="font-size:12px;color:var(--text2);margin-top:4px"></div>
+        </div>
+        <button onclick="closeChampModal()" style="background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;padding:4px 8px">✕</button>
+      </div>
+      <div style="padding:14px 20px;border-bottom:1px solid var(--border)">
+        <div id="champ-current-pick" style="font-size:14px"></div>
+      </div>
+      <div style="overflow-y:auto;padding:14px 20px;flex:1">
+        <div class="champ-list" id="champ-team-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="matches-area" style="display:none">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="showSubTab('predict','active',this)">กำลังแข่ง</button>
+      <button class="sub-tab" onclick="showSubTab('predict','history',this)">History</button>
+    </div>
+    <div class="sub-page active" id="predict-active">
+      <div class="section-label">เปิดรับทาย</div>
+      <div id="open-matches"></div>
+      <div class="section-label" style="margin-top:16px">ปิดรับทาย / มีผลแล้ว</div>
+      <div id="closed-matches"></div>
+    </div>
+    <div class="sub-page" id="predict-history">
+      <div id="history-matches"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: อันดับ ════════════ -->
+<div class="page" id="page-leaderboard">
+  <div class="section-label">อันดับคะแนนรวม</div>
+  <div class="lb-card" id="lb-list"></div>
+  <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px">ทุกคนเห็นคะแนนกันได้ · อัพเดต realtime</div>
+</div>
+
+<!-- ════════════ PAGE: ตาราง ════════════ -->
+<div class="page" id="page-table">
+  <div class="info-box">ตารางแสดงสกอร์ที่แต่ละคนทายไว้ · 🎯ทอง=เป๊ะ · ✓เขียว=ถูก · ✗แดง=ผิด · แถวบน=แชมป์ที่ทาย · แถวล่าง=คะแนนรวม · รวมนัดจากอดีตถึงปัจจุบัน</div>
+  <div class="combined-table-wrap"><div id="table-combined-content"></div></div>
+</div>
+
+<!-- ════════════ PAGE: สถิติ ════════════ -->
+<div class="page" id="page-stats">
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="showSubTab('stats','bymatch',this)">ดูตามนัด</button>
+    <button class="sub-tab" onclick="showSubTab('stats','byperson',this)">ดูตามคน</button>
+  </div>
+  <div class="sub-page active" id="stats-bymatch">
+    <div style="margin-bottom:12px">
+      <select class="input-field" id="stats-match-sel" onchange="renderStatsByMatch()" style="max-width:400px">
+        <option value="">-- เลือกนัด --</option>
+      </select>
+    </div>
+    <div id="stats-match-content"></div>
+  </div>
+  <div class="sub-page" id="stats-byperson">
+    <div style="margin-bottom:12px">
+      <select class="input-field" id="stats-person-sel" onchange="renderStatsByPerson()" style="max-width:260px">
+        <option value="">-- เลือกผู้เล่น --</option>
+      </select>
+    </div>
+    <div id="stats-person-content"></div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: Admin ════════════ -->
+<div class="page" id="page-admin">
+  <div id="admin-login-area" style="display:flex;flex-direction:column;align-items:center;padding:40px 20px;text-align:center">
+    <div style="width:60px;height:60px;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px">🔐</div>
+    <div class="setup-title" style="margin-bottom:6px">Admin Panel</div>
+    <div class="setup-sub" style="margin-bottom:18px">ใส่รหัสผ่านเพื่อเข้าจัดการระบบ</div>
+    <div style="width:100%;max-width:280px;margin-bottom:10px">
+      <input class="input-field" id="admin-password" type="password" placeholder="ถามพี่เติ้ลสิเด็กน้อย 😄" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <button class="btn btn-green" style="width:280px" onclick="adminLogin()">เข้าสู่ระบบ</button>
+  </div>
+
+  <div id="admin-panel" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div class="section-label" style="margin:0">Admin Panel</div>
+      <button onclick="adminLogout()" class="btn btn-gray btn-sm">ออกจากระบบ</button>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="showSubTab('admin','matches',this)">จัดการนัด</button>
+      <button class="sub-tab" onclick="showSubTab('admin','results',this)">ใส่ผล</button>
+      <button class="sub-tab" onclick="showSubTab('admin','champion',this)">ทายแชมป์</button>
+      <button class="sub-tab" onclick="showSubTab('admin','detail',this)">ผลละเอียด</button>
+      <button class="sub-tab" onclick="showSubTab('admin','players',this)">ผู้เล่น</button>
+    </div>
+
+    <!-- จัดการนัด -->
+    <div class="sub-page active" id="admin-matches">
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:600;color:var(--gold);margin-bottom:8px">🔍 Import นัดใหม่ (Preview)</div>
+        <div class="info-box" style="margin-bottom:10px">ดึงข้อมูลนัดสมมุติมา Preview ก่อน · ตรวจสอบแล้วกด "บันทึกทั้งหมด"<br><b style="color:var(--gold)">⚠ การเพิ่มรอบใหม่จะย้ายนัดที่มีผลแล้วไป History อัตโนมัติ</b></div>
+        <button class="btn btn-gold btn-full" onclick="fetchPreview()" style="margin-bottom:10px">⬇ ดึงข้อมูลรอบถัดไป (Preview)</button>
+        <div id="preview-list"></div>
+        <div id="preview-actions" style="display:none;margin-top:10px;gap:8px">
+          <button class="btn btn-green" onclick="confirmImport()" style="flex:1">✓ บันทึกทั้งหมด (เพิ่มเป็นรอบใหม่)</button>
+          <button class="btn btn-red" onclick="clearPreview()">✕ ยกเลิก</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:600;color:var(--gold);margin-bottom:10px">➕ เพิ่มนัดเอง</div>
+        <div class="form-grid-2">
+          <div>
+            <div class="input-label">ทีมเหย้า (พิมพ์ชื่อหรือตัวย่อ)</div>
+            <input class="input-field" id="new-home" placeholder="BRA หรือ Brazil" oninput="autoFillTeam('home')">
+            <div id="home-hint" style="font-size:11px;color:var(--text3);margin-top:3px"></div>
+          </div>
+          <div>
+            <div class="input-label">ทีมเยือน (พิมพ์ชื่อหรือตัวย่อ)</div>
+            <input class="input-field" id="new-away" placeholder="FRA หรือ France" oninput="autoFillTeam('away')">
+            <div id="away-hint" style="font-size:11px;color:var(--text3);margin-top:3px"></div>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div><div class="input-label">รอบ/กลุ่ม</div><input class="input-field" id="new-group" placeholder="A / QF"></div>
+          <div><div class="input-label">วันที่เตะ</div><input class="input-field" id="new-date" type="date"></div>
+          <div><div class="input-label">เวลา (ไทย)</div><input class="input-field" id="new-time" type="time"></div>
+        </div>
+        <button class="btn btn-green btn-full" onclick="addMatch()">เพิ่มนัดนี้</button>
+      </div>
+
+      <div class="section-label">นัดในรอบปัจจุบัน</div>
+      <div id="admin-match-list"></div>
+    </div>
+
+    <!-- ใส่ผล -->
+    <div class="sub-page" id="admin-results">
+      <div class="sub-tabs" style="margin-bottom:12px">
+        <button class="sub-tab active" onclick="showResultSubTab('pending',this)">การแข่งขันในรอบนี้</button>
+        <button class="sub-tab" onclick="showResultSubTab('done',this)">การแข่งขันในรอบก่อน</button>
+      </div>
+      <div id="admin-result-pending"></div>
+      <div id="admin-result-done" style="display:none"></div>
+    </div>
+
+    <!-- ผู้เล่น + Link -->
+    <div class="sub-page" id="admin-players">
+      <div class="info-box">
+        แต่ละผู้เล่นมี link เฉพาะตัว · ส่ง link ให้แต่ละคนใน LINE · กดเข้ามาเป็นชื่อนั้นเลย ไม่ต้อง login<br>
+        <b style="color:var(--yellow-light)">⚠ ตอนนี้ยังเป็น demo ใน browser เดียว · พอ deploy ขึ้น server แล้ว link จะใช้งานข้ามอุปกรณ์ได้</b>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:600;color:var(--gold);margin-bottom:10px">➕ เพิ่มผู้เล่นใหม่</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="input-field" id="admin-new-player" placeholder="ชื่อผู้เล่น (เช่น สมชาย)" maxlength="20" style="flex:1;min-width:160px">
+          <button class="btn btn-green" onclick="adminAddPlayer()">เพิ่ม</button>
+        </div>
+      </div>
+      <div class="section-label">รายชื่อผู้เล่นทั้งหมด</div>
+      <div id="admin-players-list"></div>
+    </div>
+
+    <!-- ทายแชมป์ -->
+    <div class="sub-page" id="admin-champion">
+      <div class="info-box">
+        แต่ละคนทายว่าใครจะเป็นแชมป์บอลโลก · เปลี่ยนได้จนกว่านัดแรกจะเตะ
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:600;color:var(--gold);margin-bottom:10px">⚙ ตั้งค่าคะแนนทายแชมป์</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label class="input-label" style="margin:0">คะแนนถ้าทายถูก</label>
+          <input class="admin-input" id="champ-points" type="number" min="0" max="500" placeholder="10" value="">
+          <button class="btn btn-gold" onclick="saveChampionPoints()">บันทึก</button>
+          <span id="champ-points-current" style="font-size:12px;color:var(--text3)"></span>
+        </div>
+      </div>
+      <div class="section-label">การทายแชมป์ของแต่ละคน</div>
+      <div id="admin-champion-picks"></div>
+    </div>
+
+    <!-- ผลละเอียด -->
+    <div class="sub-page" id="admin-detail">
+      <div class="section-label">ผลจริง · ที่ทาย · คะแนน</div>
+      <div id="admin-detail-content"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- CONFIRM MODAL -->
+<div id="confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;align-items:center;justify-content:center;padding:14px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);max-width:400px;width:100%;padding:24px">
+    <div id="confirm-message" style="font-size:15px;margin-bottom:20px;line-height:1.5"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="confirm-cancel" class="btn btn-gray">ยกเลิก</button>
+      <button id="confirm-ok" class="btn btn-red">ยืนยันลบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// TEAM DICTIONARY (FIFA codes)
+// ══════════════════════════════════════════════
+const TEAMS = {
+  'ARG':{name:'Argentina',flag:'🇦🇷'},'AUS':{name:'Australia',flag:'🇦🇺'},'AUT':{name:'Austria',flag:'🇦🇹'},
+  'BEL':{name:'Belgium',flag:'🇧🇪'},'BOL':{name:'Bolivia',flag:'🇧🇴'},'BRA':{name:'Brazil',flag:'🇧🇷'},
+  'CAN':{name:'Canada',flag:'🇨🇦'},'CHI':{name:'Chile',flag:'🇨🇱'},'CHN':{name:'China',flag:'🇨🇳'},
+  'CIV':{name:'Ivory Coast',flag:'🇨🇮'},'CMR':{name:'Cameroon',flag:'🇨🇲'},'COL':{name:'Colombia',flag:'🇨🇴'},
+  'CRC':{name:'Costa Rica',flag:'🇨🇷'},'CRO':{name:'Croatia',flag:'🇭🇷'},'CUB':{name:'Cuba',flag:'🇨🇺'},
+  'CZE':{name:'Czech Republic',flag:'🇨🇿'},'DEN':{name:'Denmark',flag:'🇩🇰'},'ECU':{name:'Ecuador',flag:'🇪🇨'},
+  'EGY':{name:'Egypt',flag:'🇪🇬'},'ENG':{name:'England',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},'ESP':{name:'Spain',flag:'🇪🇸'},
+  'FRA':{name:'France',flag:'🇫🇷'},'GER':{name:'Germany',flag:'🇩🇪'},'GHA':{name:'Ghana',flag:'🇬🇭'},
+  'GRE':{name:'Greece',flag:'🇬🇷'},'HON':{name:'Honduras',flag:'🇭🇳'},'HUN':{name:'Hungary',flag:'🇭🇺'},
+  'IRL':{name:'Ireland',flag:'🇮🇪'},'IRN':{name:'Iran',flag:'🇮🇷'},'ITA':{name:'Italy',flag:'🇮🇹'},
+  'JAM':{name:'Jamaica',flag:'🇯🇲'},'JPN':{name:'Japan',flag:'🇯🇵'},'KOR':{name:'South Korea',flag:'🇰🇷'},
+  'KSA':{name:'Saudi Arabia',flag:'🇸🇦'},'MAR':{name:'Morocco',flag:'🇲🇦'},'MEX':{name:'Mexico',flag:'🇲🇽'},
+  'NED':{name:'Netherlands',flag:'🇳🇱'},'NGA':{name:'Nigeria',flag:'🇳🇬'},'NOR':{name:'Norway',flag:'🇳🇴'},
+  'NZL':{name:'New Zealand',flag:'🇳🇿'},'PAN':{name:'Panama',flag:'🇵🇦'},'PAR':{name:'Paraguay',flag:'🇵🇾'},
+  'PER':{name:'Peru',flag:'🇵🇪'},'POL':{name:'Poland',flag:'🇵🇱'},'POR':{name:'Portugal',flag:'🇵🇹'},
+  'QAT':{name:'Qatar',flag:'🇶🇦'},'ROU':{name:'Romania',flag:'🇷🇴'},'RSA':{name:'South Africa',flag:'🇿🇦'},
+  'RUS':{name:'Russia',flag:'🇷🇺'},'SCO':{name:'Scotland',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿'},'SEN':{name:'Senegal',flag:'🇸🇳'},
+  'SRB':{name:'Serbia',flag:'🇷🇸'},'SUI':{name:'Switzerland',flag:'🇨🇭'},'SVK':{name:'Slovakia',flag:'🇸🇰'},
+  'SVN':{name:'Slovenia',flag:'🇸🇮'},'SWE':{name:'Sweden',flag:'🇸🇪'},'THA':{name:'Thailand',flag:'🇹🇭'},
+  'TUN':{name:'Tunisia',flag:'🇹🇳'},'TUR':{name:'Turkey',flag:'🇹🇷'},'UKR':{name:'Ukraine',flag:'🇺🇦'},
+  'URU':{name:'Uruguay',flag:'🇺🇾'},'USA':{name:'USA',flag:'🇺🇸'},'UZB':{name:'Uzbekistan',flag:'🇺🇿'},
+  'VEN':{name:'Venezuela',flag:'🇻🇪'},'WAL':{name:'Wales',flag:'🏴󠁧󠁢󠁷󠁬󠁳󠁿'},
+};
+const NAME_TO_CODE = Object.fromEntries(Object.entries(TEAMS).map(([c,t])=>[t.name.toLowerCase(),c]));
+function findTeam(input){
+  if(!input) return null;
+  const u = input.trim().toUpperCase();
+  if(TEAMS[u]) return {code:u,...TEAMS[u]};
+  const c = NAME_TO_CODE[input.trim().toLowerCase()];
+  if(c) return {code:c,...TEAMS[c]};
+  return null;
+}
+function gf(name){ const t=Object.values(TEAMS).find(x=>x.name===name); return t?t.flag:'🏳️'; }
+function gc(name){ const e=Object.entries(TEAMS).find(([c,t])=>t.name===name); return e?e[0]:''; }
+
+// ══════════════════════════════════════════════
+// DEMO IMPORT BATCHES (simulates API)
+// ══════════════════════════════════════════════
+const DEMO_BATCHES = [
+  [
+    {home:'Brazil',away:'Serbia',group:'G',date:'2026-06-17T21:00:00+07:00'},
+    {home:'France',away:'Australia',group:'D',date:'2026-06-18T00:00:00+07:00'},
+    {home:'Argentina',away:'Iceland',group:'D',date:'2026-06-18T15:00:00+07:00'},
+  ],
+  [
+    {home:'England',away:'Iran',group:'B',date:'2026-06-19T21:00:00+07:00'},
+    {home:'Netherlands',away:'Senegal',group:'A',date:'2026-06-20T00:00:00+07:00'},
+    {home:'USA',away:'Wales',group:'B',date:'2026-06-20T03:00:00+07:00'},
+  ]
+];
+let importBatchIdx = 0;
+let previewItems = [];
+
+// ══════════════════════════════════════════════
+// DEFAULT MATCHES
+// ══════════════════════════════════════════════
+const DEF = [
+  {id:1,home:'Mexico',away:'Poland',group:'A',date:'2026-06-11T18:00:00+07:00'},
+  {id:2,home:'Saudi Arabia',away:'Argentina',group:'B',date:'2026-06-12T15:00:00+07:00'},
+  {id:3,home:'Denmark',away:'Tunisia',group:'C',date:'2026-06-12T18:00:00+07:00'},
+  {id:4,home:'Germany',away:'Japan',group:'E',date:'2026-06-13T12:00:00+07:00'},
+  {id:5,home:'Spain',away:'Costa Rica',group:'E',date:'2026-06-13T15:00:00+07:00'},
+  {id:6,home:'Morocco',away:'Croatia',group:'F',date:'2026-06-13T18:00:00+07:00'},
+  {id:7,home:'Belgium',away:'Canada',group:'F',date:'2026-06-14T12:00:00+07:00'},
+  {id:8,home:'Switzerland',away:'Cameroon',group:'G',date:'2026-06-14T15:00:00+07:00'},
+  {id:9,home:'Uruguay',away:'South Korea',group:'H',date:'2026-06-14T18:00:00+07:00'},
+  {id:10,home:'Portugal',away:'Ghana',group:'H',date:'2026-06-15T12:00:00+07:00'},
+];
+
+// ══════════════════════════════════════════════
+// SUPABASE CONFIG
+// ══════════════════════════════════════════════
+const SUPA_URL = 'https://lqfadkdibzzluqltodlf.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxZmFka2RpYnp6bHVxbHRvZGxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwODI3MTgsImV4cCI6MjA5NjY1ODcxOH0.BXjlKe6K2AdxxGdkH0BsqY9db_Nf45AzaXeyrlP72-M';
+const db = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ══════════════════════════════════════════════
+// STATE (local cache — synced from Supabase)
+// ══════════════════════════════════════════════
+let S = {
+  matches: [],
+  archived: [],
+  currentPlayer: null,
+  predictions: {},
+  archivedPredictions: {},
+  results: {},
+  archivedResults: {},
+  multipliers: {},
+  archivedMultipliers: {},
+  players: [],
+  champions: {},
+  eliminatedTeams: [],
+  championPoints: 10,
+};
+
+// ── LOAD ALL DATA FROM SUPABASE ──
+async function load(){
+  showLoadingOverlay(true);
+  try {
+    // players
+    const {data: players} = await db.from('players').select('*').order('id');
+    S.players = (players||[]).map(p=>({id:p.id, name:p.name}));
+
+    // matches
+    const {data: matches} = await db.from('matches').select('*').order('match_date');
+    S.matches = [];
+    S.archived = [];
+    (matches||[]).forEach(m=>{
+      const obj = {id:m.id, home:m.home, away:m.away, group:m.match_group, date:m.match_date};
+      if(m.is_archived) S.archived.push(obj);
+      else S.matches.push(obj);
+    });
+
+    // results + multipliers
+    const {data: results} = await db.from('results').select('*');
+    S.results = {}; S.archivedResults = {};
+    S.multipliers = {}; S.archivedMultipliers = {};
+    (results||[]).forEach(r=>{
+      if(r.home_score!==null && r.away_score!==null){
+        const isArch = S.archived.find(m=>m.id===r.match_id);
+        if(isArch){ S.archivedResults[r.match_id]={home:r.home_score,away:r.away_score}; }
+        else { S.results[r.match_id]={home:r.home_score,away:r.away_score}; }
+      }
+      if(r.multiplier && r.multiplier!==1){
+        const isArch = S.archived.find(m=>m.id===r.match_id);
+        if(isArch) S.archivedMultipliers[r.match_id]=r.multiplier;
+        else S.multipliers[r.match_id]=r.multiplier;
+      }
+    });
+
+    // predictions
+    const {data: preds} = await db.from('predictions').select('*');
+    S.predictions = {}; S.archivedPredictions = {};
+    (preds||[]).forEach(p=>{
+      const isArch = S.archived.find(m=>m.id===p.match_id);
+      if(isArch){
+        if(!S.archivedPredictions[p.player_id]) S.archivedPredictions[p.player_id]={};
+        S.archivedPredictions[p.player_id][p.match_id]={home:p.home_score,away:p.away_score};
+      } else {
+        if(!S.predictions[p.player_id]) S.predictions[p.player_id]={};
+        S.predictions[p.player_id][p.match_id]={home:p.home_score,away:p.away_score};
+      }
+    });
+
+    // champions
+    const {data: champs} = await db.from('champions').select('*');
+    S.champions = {};
+    (champs||[]).forEach(c=>{ S.champions[c.player_id]=c.team_name; });
+
+    // settings
+    const {data: settings} = await db.from('settings').select('*');
+    (settings||[]).forEach(s=>{
+      if(s.key==='eliminatedTeams') S.eliminatedTeams=JSON.parse(s.value||'[]');
+      if(s.key==='championPoints') S.championPoints=parseInt(s.value)||10;
+    });
+
+    // restore currentPlayer from localStorage
+    const savedPid = localStorage.getItem('wc2026_currentPlayer');
+    if(savedPid){
+      const p = S.players.find(x=>x.id===parseInt(savedPid));
+      if(p) S.currentPlayer = p;
+    }
+    // check URL param
+    const urlPlayer = checkUrlParam();
+    if(urlPlayer) S.currentPlayer = urlPlayer;
+
+  } catch(e){ console.error('Load error:', e); }
+  showLoadingOverlay(false);
+}
+
+// ── SAVE HELPERS (write specific things to Supabase) ──
+
+async function savePlayer(name){
+  const {data,error} = await db.from('players').insert({name}).select().single();
+  if(error){ toast('เพิ่มผู้เล่นไม่ได้: '+error.message,'e'); return null; }
+  return {id:data.id, name:data.name};
+}
+
+async function saveMatch(m){
+  const {data,error} = await db.from('matches').insert({
+    home:m.home, away:m.away, match_group:m.group,
+    match_date:m.date, is_archived:false
+  }).select().single();
+  if(error){ toast('เพิ่มนัดไม่ได้: '+error.message,'e'); return null; }
+  return {id:data.id, home:data.home, away:data.away, group:data.match_group, date:data.match_date};
+}
+
+async function saveResult(mid, homeScore, awayScore){
+  await db.from('results').upsert({
+    match_id:mid, home_score:homeScore, away_score:awayScore,
+    updated_at:new Date().toISOString()
+  },{onConflict:'match_id'});
+}
+
+async function saveMultiplier(mid, mult){
+  // upsert result row with multiplier
+  const existing = S.results[mid]||S.archivedResults[mid];
+  await db.from('results').upsert({
+    match_id:mid,
+    home_score: existing?existing.home:null,
+    away_score: existing?existing.away:null,
+    multiplier:mult, updated_at:new Date().toISOString()
+  },{onConflict:'match_id'});
+}
+
+async function savePrediction(playerId, matchId, homeScore, awayScore){
+  await db.from('predictions').upsert({
+    player_id:playerId, match_id:matchId,
+    home_score:homeScore, away_score:awayScore
+  },{onConflict:'player_id,match_id'});
+}
+
+async function saveChampion(playerId, teamName){
+  await db.from('champions').upsert({
+    player_id:playerId, team_name:teamName,
+    updated_at:new Date().toISOString()
+  },{onConflict:'player_id'});
+}
+
+async function saveSetting(key, value){
+  await db.from('settings').upsert({
+    key, value:JSON.stringify(value),
+    updated_at:new Date().toISOString()
+  },{onConflict:'key'});
+}
+
+async function archiveMatch(mid){
+  await db.from('matches').update({is_archived:true}).eq('id',mid);
+}
+
+async function deleteMatchDB(mid){
+  await db.from('matches').delete().eq('id',mid);
+}
+
+async function deletePlayerDB(pid){
+  await db.from('players').delete().eq('id',pid);
+}
+
+// ── REALTIME SUBSCRIPTION ──
+function setupRealtime(){
+  db.channel('wc2026-realtime')
+    .on('postgres_changes',{event:'*',schema:'public'},(payload)=>{
+      // reload data silently and re-render
+      loadAndRefresh();
+    })
+    .subscribe();
+}
+
+async function loadAndRefresh(){
+  await load();
+  renderPredict();
+  renderLeaderboard();
+  renderTablePage();
+  populateStatsSelects();
+}
+
+// ── LOADING OVERLAY ──
+function showLoadingOverlay(show){
+  let el=document.getElementById('loading-overlay');
+  if(!el){
+    el=document.createElement('div');
+    el.id='loading-overlay';
+    el.style.cssText='position:fixed;inset:0;background:rgba(13,31,20,.85);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px';
+    el.innerHTML='<div style="font-size:40px">⚽</div><div style="color:#c9a84c;font-size:15px;font-weight:600">กำลังโหลดข้อมูล...</div>';
+    document.body.appendChild(el);
+  }
+  el.style.display = show?'flex':'none';
+}
+
+
+// ══════════════════════════════════════════════
+// CLOCK & DATE
+// ══════════════════════════════════════════════
+function updateClock(){
+  const t=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Bangkok'}));
+  const D=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const pad=n=>String(n).padStart(2,'0');
+  const de=document.getElementById('clock-date'),te=document.getElementById('clock-time');
+  if(de) de.textContent=`${D[t.getDay()]} ${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()+543}`;
+  if(te) te.textContent=`${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
+}
+setInterval(updateClock,1000); updateClock();
+
+// dd MMM yyyy · HH:mm (BE year)
+function thaiDate(ds){
+  const t=new Date(new Date(ds).toLocaleString('en-US',{timeZone:'Asia/Bangkok'}));
+  const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const pad=n=>String(n).padStart(2,'0');
+  return `${t.getDate()} ${M[t.getMonth()]} ${t.getFullYear()+543} · ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+}
+function thaiDateShort(ds){
+  const t=new Date(new Date(ds).toLocaleString('en-US',{timeZone:'Asia/Bangkok'}));
+  const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const pad=n=>String(n).padStart(2,'0');
+  return `${t.getDate()} ${M[t.getMonth()]} · ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+}
+
+function deadline(m){ return new Date(new Date(m.date).getTime()-30*60000); }
+function passed(m){ return new Date()>=deadline(m); }
+function countdown(m){
+  const diff=deadline(m)-new Date(); if(diff<=0) return null;
+  const hrs=diff/3600000;
+  let cls='cd-green';
+  if(hrs<1) cls='cd-red';
+  else if(hrs<4) cls='cd-yellow';
+  const tm=Math.floor(diff/60000), s=Math.floor((diff%60000)/1000);
+  if(tm>=60){const h=Math.floor(tm/60),mn=tm%60; return{text:`${h} ชม. ${mn} น.`,cls};}
+  if(tm>=1) return{text:`${tm}:${String(s).padStart(2,'0')} น.`,cls};
+  return{text:`${s} วิ`,cls};
+}
+
+// ══════════════════════════════════════════════
+// FIRST MATCH (champion deadline)
+// ══════════════════════════════════════════════
+function firstMatchDate(){
+  const all=[...S.matches,...S.archived];
+  if(!all.length) return null;
+  return new Date(Math.min(...all.map(m=>new Date(m.date).getTime())));
+}
+function championLocked(){
+  const fm=firstMatchDate(); if(!fm) return false;
+  return new Date() >= fm;
+}
+
+// ══════════════════════════════════════════════
+// SCORING
+// ══════════════════════════════════════════════
+function wdl(h,a){return h>a?'H':a>h?'A':'D';}
+function calcPts(mid,ph,pa,resultsObj,multsObj){
+  const r=(resultsObj||S.results)[mid]; if(!r) return null;
+  const mult=(multsObj||S.multipliers)[mid]||1;
+  let p=0;
+  if(ph===r.home&&pa===r.away) p=3;
+  else if(wdl(ph,pa)===wdl(r.home,r.away)) p=1;
+  return p*mult;
+}
+function championBonus(pid){
+  // currently only count if elimination happens or champion confirmed
+  // For now: only count when admin manually adds it via championPoints when team wins WC
+  // We'll add a "champion winner" later. For now leave as future feature.
+  return 0;
+}
+function totalScore(pid){
+  let total=0,correct=0,exact=0;
+  const ap=S.predictions[pid]||{};
+  for(const[mid,p] of Object.entries(ap)){
+    const pts=calcPts(parseInt(mid),p.home,p.away);
+    if(pts!==null){total+=pts;if(pts>0)correct++;const r=S.results[mid];if(r&&p.home===r.home&&p.away===r.away)exact++;}
+  }
+  const hp=S.archivedPredictions[pid]||{};
+  for(const[mid,p] of Object.entries(hp)){
+    const pts=calcPts(parseInt(mid),p.home,p.away,S.archivedResults,S.archivedMultipliers);
+    if(pts!==null){total+=pts;if(pts>0)correct++;const r=S.archivedResults[mid];if(r&&p.home===r.home&&p.away===r.away)exact++;}
+  }
+  return{total,correct,exact};
+}
+function leaderboard(){
+  return S.players.map(p=>({...p,...totalScore(p.id),champion:S.champions[p.id]||null})).sort((a,b)=>b.total-a.total).map((p,i)=>({...p,rank:i+1}));
+}
+
+// ══════════════════════════════════════════════
+// URL PARAM (?u=name)
+// ══════════════════════════════════════════════
+function checkUrlParam(){
+  const params=new URLSearchParams(location.search);
+  const u=params.get('u');
+  if(!u) return null;
+  const p=S.players.find(x=>x.name.toLowerCase()===decodeURIComponent(u).toLowerCase());
+  return p||null;
+}
+
+// ══════════════════════════════════════════════
+// PLAYER SETUP
+// ══════════════════════════════════════════════
+function showNewPlayerForm(){
+  document.getElementById('player-select-area').style.display='none';
+  document.getElementById('new-player-area').style.display='block';
+}
+function showSelectForm(){
+  document.getElementById('player-select-area').style.display='block';
+  document.getElementById('new-player-area').style.display='none';
+  populatePlayerSelect();
+}
+function populatePlayerSelect(){
+  const sel=document.getElementById('player-select');
+  sel.innerHTML='<option value="">-- เลือกชื่อ --</option>';
+  S.players.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; sel.appendChild(o); });
+}
+async function selectExistingPlayer(){
+  const id=parseInt(document.getElementById('player-select').value);
+  if(!id){toast('เลือกชื่อก่อนนะครับ','e');return;}
+  const p=S.players.find(x=>x.id===id);
+  if(!p){toast('ไม่พบผู้เล่น','e');return;}
+  S.currentPlayer=p;
+  localStorage.setItem('wc2026_currentPlayer',String(p.id));
+  renderPredict(); renderLeaderboard();
+  toast('ยินดีต้อนรับ '+p.name+'! 🎉','s');
+}
+async function setPlayer(){
+  const name=document.getElementById('name-input').value.trim();
+  if(!name){toast('ใส่ชื่อก่อนนะครับ','e');return;}
+  let p=S.players.find(x=>x.name===name);
+  if(!p){
+    p=await savePlayer(name);
+    if(!p) return;
+    S.players.push(p);
+  }
+  S.currentPlayer=p;
+  localStorage.setItem('wc2026_currentPlayer',String(p.id));
+  renderPredict(); renderLeaderboard();
+  toast('ยินดีต้อนรับ '+name+'! 🎉','s');
+}
+
+// ══════════════════════════════════════════════
+// PREDICT PAGE
+// ══════════════════════════════════════════════
+const TS={};
+function renderPredict(){
+  const p=S.currentPlayer;
+  if(!p){
+    document.getElementById('setup-area').style.display='block';
+    document.getElementById('greeting-area').style.display='none';
+    document.getElementById('matches-area').style.display='none';
+    if(S.players.length){ showSelectForm(); }
+    else{ document.getElementById('player-select-area').style.display='none'; document.getElementById('new-player-area').style.display='block'; }
+    return;
+  }
+  document.getElementById('setup-area').style.display='none';
+  document.getElementById('greeting-area').style.display='flex';
+  document.getElementById('matches-area').style.display='block';
+  const lb=leaderboard(),me=lb.find(x=>x.id===p.id);
+  document.getElementById('greeting-name').textContent='👋 สวัสดี, '+p.name;
+  document.getElementById('greeting-rank').textContent='อันดับที่ '+(me?me.rank:'-')+' จาก '+S.players.length+' คน';
+
+  // Champion display in greeting
+  const ch=S.champions[p.id];
+  const locked=championLocked();
+  const champArea=document.getElementById('greeting-champ-area');
+  if(locked){
+    // Locked → plain text only, with flag, no code
+    if(ch){
+      const elim=S.eliminatedTeams.includes(ch);
+      champArea.innerHTML=`<div class="champ-locked-text ${elim?'elim':''}">🏆 ${gf(ch)} ${ch} ต้องเป็นแชมป์</div>`;
+    } else {
+      champArea.innerHTML=`<div style="font-size:14px;color:var(--text3)">🏆 ไม่ได้ทายแชมป์</div>`;
+    }
+  } else {
+    // Open → prominent button, with flag, no code
+    if(ch){
+      champArea.innerHTML=`<button class="champ-pick-btn" onclick="openChampModal()">🏆 ${gf(ch)} ${ch} ต้องเป็นแชมป์ <span style="font-size:12px;opacity:.7;margin-left:4px">(แก้ไข)</span></button>`;
+    } else {
+      champArea.innerHTML=`<button class="champ-pick-btn" onclick="openChampModal()">🏆 เลือกประเทศที่จะเป็นแชมป์ →</button>`;
+    }
+  }
+
+  document.getElementById('greeting-score').textContent=me?me.total:0;
+  renderOpenMatches(); renderClosedMatches(); renderHistoryMatches();
+}
+
+function getPred(mid){ return(S.predictions[S.currentPlayer?.id]||{})[mid]||null; }
+
+function renderOpenMatches(){
+  const el=document.getElementById('open-matches');
+  const open=S.matches.filter(m=>!S.results[m.id]&&!passed(m));
+  if(!open.length){el.innerHTML='<div class="empty">ไม่มีนัดที่เปิดรับทาย</div>';return;}
+  el.innerHTML=open.map(m=>{
+    const pred=getPred(m.id),key='m'+m.id;
+    if(!TS[key]) TS[key]={home:pred?pred.home:0,away:pred?pred.away:0};
+    const ts=TS[key],mult=S.multipliers[m.id],cd=countdown(m);
+    return`<div class="match-card ${pred?'has-pred':''}" id="card-${m.id}">
+<div class="mh"><span class="mh-meta">กลุ่ม ${m.group} · ${thaiDate(m.date)}</span>
+<div class="mh-badges">
+${mult?`<span class="badge badge-mult">✕${mult}</span>`:''}
+${cd?`<span class="countdown ${cd.cls}" id="cd-${m.id}">⏱ ${cd.text}</span>`:''}
+<span class="badge badge-open">เปิดรับทาย</span></div></div>
+<div class="mb"><div class="teams-row">
+<div class="team"><div class="team-flag">${gf(m.home)}</div><div class="team-name">${m.home}</div><div class="team-code">${gc(m.home)}</div></div>
+<div class="vs-area"><div class="vs-label">ทายสกอร์</div>
+<div class="score-inputs">
+<div class="score-stepper"><div class="step-btns"><button class="step-btn" onclick="adj(${m.id},'home',-1)">−</button><button class="step-btn" onclick="adj(${m.id},'home',1)">+</button></div>
+<div class="score-box ${pred?'changed':''}" id="sh-${m.id}">${ts.home}</div></div>
+<div class="dash-sep">–</div>
+<div class="score-stepper"><div class="step-btns"><button class="step-btn" onclick="adj(${m.id},'away',-1)">−</button><button class="step-btn" onclick="adj(${m.id},'away',1)">+</button></div>
+<div class="score-box ${pred?'changed':''}" id="sa-${m.id}">${ts.away}</div></div>
+</div></div>
+<div class="team"><div class="team-flag">${gf(m.away)}</div><div class="team-name">${m.away}</div><div class="team-code">${gc(m.away)}</div></div>
+</div>
+<div class="pred-row">
+<span class="pred-info">${pred?`✓ ทายไว้ ${pred.home}–${pred.away}${mult?` · ×${mult}`:''}`:'ยังไม่ได้ทาย'}</span>
+<button class="btn btn-green btn-sm" onclick="savePred(${m.id})">${pred?'แก้ไข':'บันทึก'}</button>
+</div></div></div>`;
+  }).join('');
+}
+
+function renderClosedMatches(){
+  const el=document.getElementById('closed-matches');
+  const closed=S.matches.filter(m=>S.results[m.id]||passed(m));
+  if(!closed.length){el.innerHTML='<div class="empty">ยังไม่มีนัดที่ปิดแล้ว</div>';return;}
+  el.innerHTML=closed.map(m=>{
+    const r=S.results[m.id],pred=getPred(m.id),mult=S.multipliers[m.id];
+    const pts=(r&&pred)?calcPts(m.id,pred.home,pred.away):null;
+    return`<div class="match-card closed">
+<div class="mh"><span class="mh-meta">กลุ่ม ${m.group} · ${thaiDate(m.date)}</span>
+<div class="mh-badges">${mult?`<span class="badge badge-mult">✕${mult}</span>`:''}
+<span class="badge ${r?'badge-done':'badge-closed'}">${r?'มีผลแล้ว':'ปิดรับทาย'}</span></div></div>
+<div class="mb"><div class="teams-row">
+<div class="team"><div class="team-flag">${gf(m.home)}</div><div class="team-name">${m.home}</div><div class="team-code">${gc(m.home)}</div></div>
+<div class="vs-area">${r?`<div class="actual-score">${r.home} – ${r.away}</div>`:`<div style="font-size:12px;color:var(--text3)">รอผล</div>`}</div>
+<div class="team"><div class="team-flag">${gf(m.away)}</div><div class="team-name">${m.away}</div><div class="team-code">${gc(m.away)}</div></div>
+</div>
+<div class="pred-row">
+<span style="font-size:12px;color:var(--text2)">${pred?`ทายไว้: ${pred.home}–${pred.away}`:'ไม่ได้ทาย'}</span>
+${pts!==null?`<span class="badge ${pts>=3?'badge-pts3':pts>=1?'badge-pts1':'badge-pts0'}">${pts>=3?'🎯 +'+pts:pts>=1?'✓ +'+pts:'✗ 0'} แต้ม</span>`:''}
+</div></div></div>`;
+  }).join('');
+}
+
+function renderHistoryMatches(){
+  const el=document.getElementById('history-matches');
+  if(!S.archived.length){el.innerHTML='<div class="empty">ยังไม่มี History (จะมีหลังเพิ่มรอบใหม่)</div>';return;}
+  el.innerHTML=S.archived.map(m=>{
+    const r=S.archivedResults[m.id];
+    const pred=(S.archivedPredictions[S.currentPlayer?.id]||{})[m.id];
+    const mult=S.archivedMultipliers[m.id];
+    const pts=(r&&pred)?calcPts(m.id,pred.home,pred.away,S.archivedResults,S.archivedMultipliers):null;
+    return`<div class="match-card closed">
+<div class="mh"><span class="mh-meta">กลุ่ม ${m.group} · ${thaiDate(m.date)}</span>
+<div class="mh-badges">${mult?`<span class="badge badge-mult">✕${mult}</span>`:''}<span class="badge badge-done">📦 History</span></div></div>
+<div class="mb"><div class="teams-row">
+<div class="team"><div class="team-flag">${gf(m.home)}</div><div class="team-name">${m.home}</div><div class="team-code">${gc(m.home)}</div></div>
+<div class="vs-area">${r?`<div class="actual-score">${r.home} – ${r.away}</div>`:`<div style="font-size:12px;color:var(--text3)">–</div>`}</div>
+<div class="team"><div class="team-flag">${gf(m.away)}</div><div class="team-name">${m.away}</div><div class="team-code">${gc(m.away)}</div></div>
+</div>
+<div class="pred-row">
+<span style="font-size:12px;color:var(--text2)">${pred?`ทายไว้: ${pred.home}–${pred.away}`:'ไม่ได้ทาย'}</span>
+${pts!==null?`<span class="badge ${pts>=3?'badge-pts3':pts>=1?'badge-pts1':'badge-pts0'}">${pts>=3?'🎯 +'+pts:pts>=1?'✓ +'+pts:'✗ 0'} แต้ม</span>`:''}
+</div></div></div>`;
+  }).join('');
+}
+
+function adj(mid,side,d){
+  const k='m'+mid; if(!TS[k]) TS[k]={home:0,away:0};
+  TS[k][side]=Math.max(0,Math.min(20,TS[k][side]+d));
+  const el=document.getElementById('s'+(side==='home'?'h':'a')+'-'+mid);
+  if(el){el.textContent=TS[k][side];el.classList.add('changed');}
+}
+async function savePred(mid){
+  if(!S.currentPlayer) return;
+  const k='m'+mid,ts=TS[k]||{home:0,away:0};
+  if(!S.predictions[S.currentPlayer.id]) S.predictions[S.currentPlayer.id]={};
+  S.predictions[S.currentPlayer.id][mid]={home:ts.home,away:ts.away};
+  await savePrediction(S.currentPlayer.id, mid, ts.home, ts.away);
+  renderPredict(); renderLeaderboard();
+  toast('บันทึกแล้ว ✓','s');
+}
+
+// countdown live tick
+setInterval(()=>{
+  if(!S.currentPlayer) return;
+  S.matches.filter(m=>!S.results[m.id]&&!passed(m)).forEach(m=>{
+    const el=document.getElementById('cd-'+m.id); if(!el) return;
+    const cd=countdown(m);
+    if(!cd){renderPredict();return;}
+    el.textContent='⏱ '+cd.text; el.className='countdown '+cd.cls;
+  });
+},1000);
+
+// ══════════════════════════════════════════════
+// CHAMPION MODAL
+// ══════════════════════════════════════════════
+function getAllTeamsInTournament(){
+  const teams=new Set();
+  [...S.matches,...S.archived].forEach(m=>{teams.add(m.home);teams.add(m.away);});
+  return [...teams].sort();
+}
+function openChampModal(){
+  if(!S.currentPlayer){toast('เข้าสู่ระบบก่อน','e');return;}
+  if(championLocked()){toast('Lock แล้ว เปลี่ยนไม่ได้','e');return;}
+  document.getElementById('champ-modal').style.display='flex';
+  renderChampModal();
+}
+function closeChampModal(){
+  document.getElementById('champ-modal').style.display='none';
+}
+function renderChampModal(){
+  const fm=firstMatchDate();
+  const di=document.getElementById('champ-deadline-info');
+  if(fm){
+    di.innerHTML=`⏰ แก้ไขได้จนถึง ${thaiDate(fm)}`;
+  }else{
+    di.innerHTML=`⏰ ยังเปิดให้แก้ไข`;
+  }
+
+  const myPick=S.champions[S.currentPlayer.id];
+  const cp=document.getElementById('champ-current-pick');
+  if(myPick){
+    const elim=S.eliminatedTeams.includes(myPick);
+    cp.innerHTML=`คุณเลือก: <b style="color:${elim?'var(--text3)':'var(--gold)'}">${gf(myPick)} ${myPick}${elim?' (ตกรอบแล้ว)':''}</b>`;
+  }else{
+    cp.innerHTML=`<span style="color:var(--text3)">ยังไม่ได้เลือก — แตะทีมที่ต้องการเลือก</span>`;
+  }
+
+  const teams=getAllTeamsInTournament();
+  const list=document.getElementById('champ-team-list');
+  if(!teams.length){list.innerHTML='<div class="empty" style="grid-column:1/-1">ยังไม่มีทีม</div>';return;}
+  list.innerHTML=teams.map(t=>{
+    const sel=myPick===t;
+    const elim=S.eliminatedTeams.includes(t);
+    const cls=elim?'eliminated':(sel?'selected':'');
+    const onclick=elim?'':`onclick="pickChampion('${t.replace(/'/g,"\\'")}')"`;
+    return `<div class="champ-item ${cls}" ${onclick}>
+<span class="champ-flag">${gf(t)}</span>
+<span>${t}</span></div>`;
+  }).join('');
+}
+async function pickChampion(team){
+  if(championLocked()){toast('Lock แล้ว เปลี่ยนไม่ได้','e');return;}
+  if(S.eliminatedTeams.includes(team)){toast('ทีมนี้ตกรอบแล้ว','e');return;}
+  if(!S.currentPlayer){toast('เข้าสู่ระบบก่อน','e');return;}
+  S.champions[S.currentPlayer.id]=team;
+  await saveChampion(S.currentPlayer.id, team);
+  renderChampModal(); renderPredict(); renderLeaderboard();
+  toast('เลือก '+team+' เป็นแชมป์ ✓','s');
+}
+
+// ══════════════════════════════════════════════
+// LEADERBOARD
+// ══════════════════════════════════════════════
+function renderLeaderboard(){
+  const lb=leaderboard(),myId=S.currentPlayer?.id;
+  const ic=['🥇','🥈','🥉'];
+  if(!lb.length){document.getElementById('lb-list').innerHTML='<div class="empty">ยังไม่มีผู้เล่น</div>';return;}
+  document.getElementById('lb-list').innerHTML=lb.map((p,i)=>{
+    const champ=p.champion;
+    const elim=champ&&S.eliminatedTeams.includes(champ);
+    return `
+<div class="lb-row ${p.id===myId?'me':''}">
+<div class="lb-rank-num">#${i+1}</div>
+<div class="lb-rank-icon">${ic[i]||''}</div>
+<div class="lb-name">${p.name}${p.id===myId?'<span class="me-tag">คุณ</span>':''}
+${champ?`<div class="lb-champ ${elim?'elim':''}">🏆 ${gf(champ)} ${champ}</div>`:''}
+</div>
+<div><div class="lb-pts">${p.total}</div><div class="lb-sub">${p.exact} เป๊ะ · ${p.correct} ถูก</div></div>
+</div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// TABLE VIEW
+// ══════════════════════════════════════════════
+function buildTable(matches, resultsObj, multsObj, predsObj){
+  if(!matches.length||!S.players.length) return '<div class="empty">ยังไม่มีข้อมูล</div>';
+  const players = S.players;
+
+  let html = `<table class="score-table"><thead><tr>
+    <th class="match-col">นัดการแข่งขัน</th>
+    <th class="player-col">ผลจริง</th>
+    ${players.map(p=>`<th class="player-col">${p.name}</th>`).join('')}
+  </tr></thead><tbody>`;
+
+  // CHAMPION ROW (uses full names)
+  html += `<tr class="champion-row"><td class="match-col"><b style="color:var(--gold);font-size:14px">🏆 แชมป์บอลโลก</b><br><span style="color:var(--text3);font-size:11.5px">ประเทศที่ทายเป็นแชมป์</span></td><td class="tc-empty">–</td>`;
+  players.forEach(p=>{
+    const ch=S.champions[p.id];
+    if(!ch){html+=`<td class="tc-empty">–</td>`;return;}
+    const elim=S.eliminatedTeams.includes(ch);
+    html+=`<td class="tc-champ ${elim?'elim':''}">${gf(ch)} <span style="font-size:11px">${ch}</span></td>`;
+  });
+  html += `</tr>`;
+
+  // MATCHES (full team names on one line)
+  matches.forEach(m=>{
+    const r=(resultsObj||S.results)[m.id];
+    const mult=(multsObj||S.multipliers)[m.id];
+    html+=`<tr><td class="match-col"><b>${m.home} ${gf(m.home)} <span style="color:var(--text3);font-weight:400">vs</span> ${gf(m.away)} ${m.away}</b><br><span style="color:var(--text3);font-size:11.5px">${thaiDateShort(m.date)}${mult?` · ✕${mult}`:''}</span></td>`;
+    html+=`<td>${r?`<b style="color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px">${r.home}–${r.away}</b>`:`<span class="tc-empty">รอ</span>`}</td>`;
+    players.forEach(p=>{
+      const pred=((predsObj||S.predictions)[p.id]||{})[m.id];
+      if(!pred){html+=`<td class="tc-empty">–</td>`;return;}
+      if(!r){html+=`<td class="tc-pending" style="font-family:'IBM Plex Mono',monospace">${pred.home}–${pred.away}</td>`;return;}
+      const pts=calcPts(m.id,pred.home,pred.away,resultsObj||S.results,multsObj||S.multipliers);
+      const cls=pts>=3?'tc-exact':pts>=1?'tc-ok':'tc-wrong';
+      const icon=pts>=3?'🎯':pts>=1?'✓':'✗';
+      html+=`<td class="${cls}" style="font-family:'IBM Plex Mono',monospace">${icon} ${pred.home}–${pred.away}<span class="tc-cell-sub">+${pts}</span></td>`;
+    });
+    html+='</tr>';
+  });
+
+  // TOTAL ROW
+  html += `<tr class="total-row"><td class="match-col">📊 คะแนนรวม</td><td class="tc-empty">–</td>`;
+  players.forEach(p=>{
+    const t=totalScore(p.id);
+    html+=`<td>${t.total}</td>`;
+  });
+  html += `</tr>`;
+
+  html+='</tbody></table>';
+  return html;
+}
+function renderTablePage(){
+  const el=document.getElementById('table-combined-content');
+  if(!el) return;
+  // Combine archived + current matches, sorted oldest → newest by date
+  const all = [...S.archived, ...S.matches].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  el.innerHTML = buildCombinedTable(all);
+}
+
+function buildCombinedTable(matches){
+  if(!matches.length||!S.players.length) return '<div class="empty" style="padding:36px 20px">ยังไม่มีข้อมูล</div>';
+  const players = S.players;
+
+  // helper to get result/mult/pred from the right source
+  const getR = (mid) => S.results[mid] || S.archivedResults[mid];
+  const getM = (mid) => S.multipliers[mid] !== undefined ? S.multipliers[mid] : S.archivedMultipliers[mid];
+  const getP = (pid, mid) => {
+    const cur = (S.predictions[pid]||{})[mid];
+    if(cur!==undefined) return cur;
+    return (S.archivedPredictions[pid]||{})[mid];
+  };
+  const isArchived = (mid) => S.archived.find(m=>m.id===mid);
+
+  let html = `<table class="score-table"><thead><tr>
+    <th class="match-col">นัดการแข่งขัน</th>
+    <th class="player-col">ผลจริง</th>
+    ${players.map(p=>`<th class="player-col">${p.name}</th>`).join('')}
+  </tr></thead><tbody>`;
+
+  // CHAMPION ROW
+  html += `<tr class="champion-row"><td class="match-col"><b style="color:var(--gold);font-size:14px">🏆 แชมป์บอลโลก</b><br><span style="color:var(--text3);font-size:11.5px">ประเทศที่ทายเป็นแชมป์</span></td><td class="tc-empty">–</td>`;
+  players.forEach(p=>{
+    const ch=S.champions[p.id];
+    if(!ch){html+=`<td class="tc-empty">–</td>`;return;}
+    const elim=S.eliminatedTeams.includes(ch);
+    html+=`<td class="tc-champ ${elim?'elim':''}">${gf(ch)} <span style="font-size:11px">${ch}</span></td>`;
+  });
+  html += `</tr>`;
+
+  // MATCHES (combined, oldest → newest)
+  matches.forEach(m=>{
+    const r=getR(m.id);
+    const mult=getM(m.id);
+    const arch=isArchived(m.id);
+    const archBadge = arch ? '<span style="font-size:10px;color:var(--text3);margin-left:4px">📦</span>' : '';
+    html+=`<tr><td class="match-col"><b>${m.home} ${gf(m.home)} <span style="color:var(--text3);font-weight:400">vs</span> ${gf(m.away)} ${m.away}</b>${archBadge}<br><span style="color:var(--text3);font-size:11.5px">${thaiDateShort(m.date)}${mult?` · ✕${mult}`:''}</span></td>`;
+    html+=`<td>${r?`<b style="color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px">${r.home}–${r.away}</b>`:`<span class="tc-empty">รอ</span>`}</td>`;
+    players.forEach(p=>{
+      const pred=getP(p.id,m.id);
+      if(!pred){html+=`<td class="tc-empty">–</td>`;return;}
+      if(!r){html+=`<td class="tc-pending" style="font-family:'IBM Plex Mono',monospace">${pred.home}–${pred.away}</td>`;return;}
+      const resObj = arch ? S.archivedResults : S.results;
+      const multObj = arch ? S.archivedMultipliers : S.multipliers;
+      const pts=calcPts(m.id,pred.home,pred.away,resObj,multObj);
+      const cls=pts>=3?'tc-exact':pts>=1?'tc-ok':'tc-wrong';
+      const icon=pts>=3?'🎯':pts>=1?'✓':'✗';
+      html+=`<td class="${cls}" style="font-family:'IBM Plex Mono',monospace">${icon} ${pred.home}–${pred.away}<span class="tc-cell-sub">+${pts}</span></td>`;
+    });
+    html+='</tr>';
+  });
+
+  // TOTAL ROW
+  html += `<tr class="total-row"><td class="match-col">📊 คะแนนรวม</td><td class="tc-empty">–</td>`;
+  players.forEach(p=>{
+    const t=totalScore(p.id);
+    html+=`<td>${t.total}</td>`;
+  });
+  html += `</tr>`;
+
+  html+='</tbody></table>';
+  return html;
+}
+
+// ══════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════
+function populateStatsSelects(){
+  const allMatches=[...S.matches,...S.archived].filter(m=>S.results[m.id]||S.archivedResults[m.id]);
+  const msel=document.getElementById('stats-match-sel');
+  const prev=msel.value;
+  msel.innerHTML='<option value="">-- เลือกนัด --</option>';
+  allMatches.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=`${m.home} vs ${m.away} (${thaiDateShort(m.date)})`;msel.appendChild(o);});
+  if(prev) msel.value=prev;
+
+  const psel=document.getElementById('stats-person-sel');
+  const prevp=psel.value;
+  psel.innerHTML='<option value="">-- เลือกผู้เล่น --</option>';
+  S.players.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;psel.appendChild(o);});
+  if(prevp) psel.value=prevp;
+}
+
+function renderStatsByMatch(){
+  const mid=parseInt(document.getElementById('stats-match-sel').value);
+  const el=document.getElementById('stats-match-content');
+  if(!mid){el.innerHTML='';return;}
+  const m=S.matches.find(x=>x.id===mid)||S.archived.find(x=>x.id===mid);
+  if(!m){el.innerHTML='';return;}
+  const isArch=!!S.archived.find(x=>x.id===mid);
+  const r=isArch?S.archivedResults[mid]:S.results[mid];
+  const multsObj=isArch?S.archivedMultipliers:S.multipliers;
+  const predsObj=isArch?S.archivedPredictions:S.predictions;
+  const mult=multsObj[mid]||1;
+
+  let html=`<div class="stats-card"><div class="stats-mh">
+<div><b style="font-size:15px">${gf(m.home)} ${m.home} vs ${m.away} ${gf(m.away)}</b><br>
+<span style="font-size:12px;color:var(--text2)">${thaiDate(m.date)}${mult>1?` · ✕${mult}`:''}</span></div>
+<div style="text-align:right">
+<div style="font-size:12px;color:var(--text3)">ผลจริง</div>
+<div style="font-size:22px;font-weight:600;color:var(--gold);font-family:'IBM Plex Mono',monospace">${r?`${r.home}–${r.away}`:'รอผล'}</div></div></div>`;
+  S.players.forEach(p=>{
+    const pred=(predsObj[p.id]||{})[mid];
+    if(!pred){html+=`<div class="stats-row"><div class="stats-name">${p.name}</div><div class="stats-pred" style="color:var(--text3)">ไม่ได้ทาย</div></div>`;return;}
+    const pts=r?calcPts(mid,pred.home,pred.away,isArch?S.archivedResults:S.results,multsObj):null;
+    const cls=pts===null?'':pts>=3?'badge-pts3':pts>=1?'badge-pts1':'badge-pts0';
+    html+=`<div class="stats-row">
+<div class="stats-name">${p.name}</div>
+<div class="stats-pred">${pred.home}–${pred.away}</div>
+${pts!==null?`<span class="badge ${cls}">${pts>=3?'🎯 +'+pts:pts>=1?'✓ +'+pts:'✗ 0'} pt</span>`:`<span style="font-size:12px;color:var(--text3)">รอผล</span>`}
+</div>`;
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function renderStatsByPerson(){
+  const pid=parseInt(document.getElementById('stats-person-sel').value);
+  const el=document.getElementById('stats-person-content');
+  if(!pid){el.innerHTML='';return;}
+  const player=S.players.find(p=>p.id===pid);
+  if(!player){el.innerHTML='';return;}
+
+  const sc=totalScore(pid);
+  const ch=S.champions[pid];
+  let html=`<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<div><div style="font-size:17px;font-weight:600">${player.name}</div>
+${ch?`<div style="font-size:13px;color:var(--gold);margin-top:4px">🏆 ${gf(ch)} ${ch}${S.eliminatedTeams.includes(ch)?' (ตกรอบ)':''}</div>`:''}
+<div style="font-size:12px;color:var(--text2);margin-top:4px">${sc.exact} เป๊ะ · ${sc.correct} ถูก</div></div>
+<div style="text-align:right"><div style="font-size:30px;font-weight:600;color:var(--gold);font-family:'IBM Plex Mono',monospace">${sc.total}</div>
+<div style="font-size:11px;color:var(--text3)">คะแนนรวม</div></div></div>`;
+
+  const allM=[...S.matches,...S.archived];
+  allM.forEach(m=>{
+    const isArch=!!S.archived.find(x=>x.id===m.id);
+    const r=isArch?S.archivedResults[m.id]:S.results[m.id];
+    const pred=((isArch?S.archivedPredictions:S.predictions)[pid]||{})[m.id];
+    const mult=(isArch?S.archivedMultipliers:S.multipliers)[m.id];
+    if(!pred&&!r) return;
+    const pts=(r&&pred)?calcPts(m.id,pred.home,pred.away,isArch?S.archivedResults:S.results,isArch?S.archivedMultipliers:S.multipliers):null;
+    const cls=pts===null?'':pts>=3?'badge-pts3':pts>=1?'badge-pts1':'badge-pts0';
+    html+=`<div class="stats-card" style="margin-bottom:8px">
+<div class="stats-row" style="border:none">
+<div style="flex:1;min-width:140px"><div style="font-size:13px;font-weight:500">${gf(m.home)} ${m.home} vs ${m.away} ${gf(m.away)}</div>
+<div style="font-size:11px;color:var(--text3);margin-top:2px">${thaiDate(m.date)}${mult?` · ✕${mult}`:''}</div></div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<div style="text-align:center"><div style="font-size:10px;color:var(--text3)">ผลจริง</div><div style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--gold)">${r?`${r.home}–${r.away}`:'–'}</div></div>
+<div style="text-align:center"><div style="font-size:10px;color:var(--text3)">ทายไว้</div><div style="font-family:'IBM Plex Mono',monospace;color:var(--text2)">${pred?`${pred.home}–${pred.away}`:'–'}</div></div>
+${pts!==null?`<span class="badge ${cls}">${pts>=3?'🎯 +'+pts:pts>=1?'✓ +'+pts:'✗ 0'}</span>`:`<span style="font-size:11px;color:var(--text3)">รอผล</span>`}
+</div></div></div>`;
+  });
+  el.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════
+function adminLogin(){
+  if(document.getElementById('admin-password').value==='1234'){
+    document.getElementById('admin-login-area').style.display='none';
+    document.getElementById('admin-panel').style.display='block';
+    renderAdmin(); toast('เข้าสู่ระบบแล้ว ✓','s');
+  } else { toast('รหัสผ่านไม่ถูกต้อง','e'); document.getElementById('admin-password').value=''; }
+}
+function adminLogout(){
+  document.getElementById('admin-login-area').style.display='flex';
+  document.getElementById('admin-panel').style.display='none';
+  document.getElementById('admin-password').value='';
+}
+function renderAdmin(){
+  renderAdminMatches();
+  renderAdminResults();
+  renderAdminPlayers();
+  renderAdminChampion();
+  renderAdminDetail();
+}
+
+// AUTO-FILL TEAM
+function autoFillTeam(side){
+  const input=document.getElementById('new-'+side);
+  const hint=document.getElementById(side+'-hint');
+  const t=findTeam(input.value);
+  if(t){
+    hint.style.color='var(--green-light)';
+    hint.textContent=`✓ ${t.flag} ${t.name} (${t.code})`;
+    input.dataset.fullName=t.name;
+  }else{
+    hint.style.color='var(--text3)';
+    hint.textContent= input.value.trim() ? '✗ ไม่พบทีมนี้ในระบบ' : '';
+    input.dataset.fullName='';
+  }
+}
+
+// Match list (current round only)
+function renderAdminMatches(){
+  const el=document.getElementById('admin-match-list');
+  if(!S.matches.length){el.innerHTML='<div class="empty">ยังไม่มีนัด</div>';return;}
+  el.innerHTML=S.matches.map(m=>{
+    const predCount=Object.values(S.predictions).filter(p=>p&&p[m.id]).length;
+    const r=S.results[m.id];
+    return`<div class="admin-match">
+<div class="admin-mh">
+<div><div style="font-size:14px;font-weight:600">${gf(m.home)} ${gc(m.home)} ${m.home} vs ${m.away} ${gc(m.away)} ${gf(m.away)}</div>
+<div style="font-size:11px;color:var(--text3);margin-top:2px">${thaiDate(m.date)} · กลุ่ม ${m.group} · ทาย ${predCount} คน</div></div>
+<div style="display:flex;align-items:center;gap:6px">
+${r?`<span class="badge badge-done">✓ ${r.home}–${r.away}</span>`:''}
+<button class="btn btn-red btn-sm" onclick="deleteMatch(${m.id})">ลบ</button>
+</div></div></div>`;
+  }).join('');
+}
+
+function addMatch(){
+  const ih=document.getElementById('new-home').value.trim();
+  const ia=document.getElementById('new-away').value.trim();
+  const th=findTeam(ih); const ta=findTeam(ia);
+  if(!th){toast('ไม่พบทีมเหย้า ใช้ชื่อหรือตัวย่อมาตรฐาน FIFA','e');return;}
+  if(!ta){toast('ไม่พบทีมเยือน ใช้ชื่อหรือตัวย่อมาตรฐาน FIFA','e');return;}
+  const group=document.getElementById('new-group').value.trim();
+  const date=document.getElementById('new-date').value;
+  const time=document.getElementById('new-time').value;
+  if(!group||!date||!time){toast('กรอกให้ครบทุกช่อง','e');return;}
+  const newMatch = await saveMatch({home:th.name,away:ta.name,group,date:`${date}T${time}:00+07:00`});
+  if(!newMatch) return;
+  S.matches.push(newMatch);
+  renderAdmin(); renderPredict(); renderTablePage(); populateStatsSelects();
+  ['new-home','new-away','new-group','new-date','new-time'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('home-hint').textContent=''; document.getElementById('away-hint').textContent='';
+  toast(`เพิ่ม ${th.name} vs ${ta.name} แล้ว ✓`,'s');
+}
+
+// CUSTOM CONFIRM MODAL (window.confirm() blocked in iframes)
+function customConfirm(message, onYes){
+  const modal=document.getElementById('confirm-modal');
+  document.getElementById('confirm-message').textContent=message;
+  modal.style.display='flex';
+  const ok=document.getElementById('confirm-ok');
+  const cancel=document.getElementById('confirm-cancel');
+  const cleanup=()=>{ modal.style.display='none'; ok.onclick=null; cancel.onclick=null; };
+  ok.onclick=()=>{cleanup();onYes();};
+  cancel.onclick=cleanup;
+}
+
+function deleteMatch(mid){
+  const m = S.matches.find(x=>x.id===mid);
+  if(!m){ toast('ไม่พบนัดนี้','e'); return; }
+  customConfirm(`ลบนัด ${m.home} vs ${m.away} จริงๆ ไหม?`, async ()=>{
+    await deleteMatchDB(mid);
+    S.matches=S.matches.filter(x=>x.id!==mid);
+    delete S.results[mid]; delete S.multipliers[mid];
+    Object.keys(S.predictions).forEach(pid=>{ if(S.predictions[pid]) delete S.predictions[pid][mid]; });
+    renderAdmin(); renderPredict(); renderLeaderboard(); renderTablePage(); populateStatsSelects();
+    toast(`ลบนัด ${m.home} vs ${m.away} แล้ว`,'s');
+  });
+}
+
+// RESULTS — split pending / done
+let resultSubTab='pending';
+function showResultSubTab(tab,btn){
+  resultSubTab=tab;
+  document.querySelectorAll('#admin-results .sub-tab').forEach(e=>e.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('admin-result-pending').style.display=tab==='pending'?'block':'none';
+  document.getElementById('admin-result-done').style.display=tab==='done'?'block':'none';
+}
+
+function renderAdminResults(){
+  const pendEl=document.getElementById('admin-result-pending');
+  const doneEl=document.getElementById('admin-result-done');
+  const current=S.matches;
+  const previous=S.archived;
+  pendEl.innerHTML = current.length ? current.map(m=>resultCardHTML(m, !!S.results[m.id], false)).join('') : '<div class="empty">ยังไม่มีนัดในรอบนี้</div>';
+  doneEl.innerHTML = previous.length ? previous.map(m=>resultCardHTML(m, true, true)).join('') : '<div class="empty">ยังไม่มีนัดในรอบก่อน (จะมีหลังเพิ่มรอบใหม่)</div>';
+}
+
+function resultCardHTML(m, hasResult, isArchived){
+  const resultsSrc = isArchived ? S.archivedResults : S.results;
+  const multSrc = isArchived ? S.archivedMultipliers : S.multipliers;
+  const predsSrc = isArchived ? S.archivedPredictions : S.predictions;
+  const r = resultsSrc[m.id];
+  const mult = multSrc[m.id] || 1;
+  let predHTML='';
+  if(hasResult && r){
+    const ex=[],ok=[],wr=[];
+    S.players.forEach(p=>{
+      const pr=(predsSrc[p.id]||{})[m.id]; if(!pr) return;
+      if(pr.home===r.home&&pr.away===r.away) ex.push(p.name);
+      else if(wdl(pr.home,pr.away)===wdl(r.home,r.away)) ok.push(p.name);
+      else wr.push(p.name);
+    });
+    predHTML = `<div class="pred-section">
+<div class="pred-section-label">🎯 ทายเป๊ะ (${ex.length})</div>
+<div class="pred-list">${ex.length?ex.map(n=>`<span class="pred-chip ex">🎯 ${n}</span>`).join(''):'<span style="font-size:12px;color:var(--text3)">ไม่มี</span>'}</div>
+<div class="pred-section-label" style="margin-top:8px">✓ ทายถูก W/D/L (${ok.length})</div>
+<div class="pred-list">${ok.length?ok.map(n=>`<span class="pred-chip ok">✓ ${n}</span>`).join(''):'<span style="font-size:12px;color:var(--text3)">ไม่มี</span>'}</div>
+<div class="pred-section-label" style="margin-top:8px">✗ ทายผิด (${wr.length})</div>
+<div class="pred-list">${wr.length?wr.map(n=>`<span class="pred-chip wr">✗ ${n}</span>`).join(''):'<span style="font-size:12px;color:var(--text3)">ไม่มี</span>'}</div>
+</div>`;
+  }
+  const archTag = isArchived ? '<span class="badge badge-done" style="margin-left:6px">📦 รอบก่อน</span>' : '';
+  return `<div class="admin-match">
+<div class="admin-mh">
+<div style="font-size:14px;font-weight:600">${gf(m.home)} ${gc(m.home)} ${m.home} vs ${m.away} ${gc(m.away)} ${gf(m.away)}${archTag}</div>
+${r?`<span class="badge badge-done">✓ ${r.home}–${r.away}</span>`:''}
+</div>
+<div class="admin-mb">
+<div style="font-size:11px;color:var(--text3);margin-bottom:8px">${thaiDate(m.date)}</div>
+<div class="admin-row"><span class="admin-label">ผลจริง</span>
+<input class="admin-input" id="rh-${isArchived?'a':''}${m.id}" type="number" min="0" max="20" placeholder="0" value="${r?r.home:''}">
+<span style="color:var(--text3);font-size:16px">–</span>
+<input class="admin-input" id="ra-${isArchived?'a':''}${m.id}" type="number" min="0" max="20" placeholder="0" value="${r?r.away:''}">
+<button class="btn btn-green btn-sm" onclick="adminSaveResult(${m.id},${isArchived})">บันทึก</button>
+</div>
+<div class="admin-row"><span class="admin-label">Multiplier</span>
+<input class="admin-input" id="mu-${isArchived?'a':''}${m.id}" type="number" min="1" max="20" step="0.5" value="${mult}">
+<button class="btn btn-gold btn-sm" onclick="adminSaveMult(${m.id},${isArchived})">ตั้งตัวคูณ</button>
+</div>
+${predHTML}
+</div></div>`;
+}
+
+async function adminSaveResult(mid, isArchived){
+  const prefix = isArchived ? 'a' : '';
+  const h=parseInt(document.getElementById('rh-'+prefix+mid).value);
+  const a=parseInt(document.getElementById('ra-'+prefix+mid).value);
+  if(isNaN(h)||isNaN(a)){toast('ใส่สกอร์ให้ครบ','e');return;}
+  if(isArchived) S.archivedResults[mid]={home:h,away:a};
+  else S.results[mid]={home:h,away:a};
+  await saveResult(mid, h, a);
+  renderAdmin(); renderPredict(); renderLeaderboard(); renderTablePage(); populateStatsSelects();
+  toast('บันทึกผลแล้ว ✓','s');
+}
+
+async function adminSaveMult(mid, isArchived){
+  const prefix = isArchived ? 'a' : '';
+  const v=parseFloat(document.getElementById('mu-'+prefix+mid).value);
+  if(isNaN(v)||v<1){toast('ตัวคูณต้องมากกว่า 1','e');return;}
+  if(isArchived) S.archivedMultipliers[mid]=v;
+  else S.multipliers[mid]=v;
+  await saveMultiplier(mid, v);
+  renderAdmin(); renderPredict(); renderLeaderboard(); renderTablePage();
+  toast(`ตั้ง ✕${v} แล้ว · คะแนนอัพเดต`,'g');
+}
+
+// PLAYERS + LINKS
+function renderAdminPlayers(){
+  const el=document.getElementById('admin-players-list');
+  if(!S.players.length){el.innerHTML='<div class="empty">ยังไม่มีผู้เล่น</div>';return;}
+  const baseUrl=location.origin+location.pathname;
+  el.innerHTML=S.players.map(p=>{
+    const link=`${baseUrl}?u=${encodeURIComponent(p.name)}`;
+    return`<div class="link-row">
+<div class="link-name">${p.name}</div>
+<div class="link-url" title="${link}">${link}</div>
+<button class="btn btn-gold btn-sm" onclick="copyLink('${link.replace(/'/g,"\\'")}')">📋 Copy</button>
+<button class="btn btn-red btn-sm" onclick="deletePlayer(${p.id})">ลบ</button>
+</div>`;
+  }).join('');
+}
+async function adminAddPlayer(){
+  const n=document.getElementById('admin-new-player').value.trim();
+  if(!n){toast('ใส่ชื่อก่อน','e');return;}
+  if(S.players.find(p=>p.name===n)){toast('มีชื่อนี้แล้ว','e');return;}
+  const p = await savePlayer(n);
+  if(!p) return;
+  S.players.push(p);
+  renderAdminPlayers(); renderLeaderboard(); renderTablePage(); renderAdminChampion(); populateStatsSelects();
+  document.getElementById('admin-new-player').value='';
+  toast(`เพิ่ม ${n} แล้ว ✓`,'s');
+}
+function deletePlayer(pid){
+  const p = S.players.find(x=>x.id===pid);
+  if(!p){ toast('ไม่พบผู้เล่นนี้','e'); return; }
+  customConfirm(`ลบผู้เล่น "${p.name}" + คะแนนทั้งหมดของเขา?`, async ()=>{
+    await deletePlayerDB(pid);
+    S.players=S.players.filter(x=>x.id!==pid);
+    delete S.predictions[pid]; delete S.archivedPredictions[pid]; delete S.champions[pid];
+    if(S.currentPlayer?.id===pid){ S.currentPlayer=null; localStorage.removeItem('wc2026_currentPlayer'); }
+    renderAdmin(); renderPredict(); renderLeaderboard(); renderTablePage(); populateStatsSelects();
+    toast(`ลบ ${p.name} แล้`,'s');
+  });
+}
+function copyLink(link){
+  navigator.clipboard.writeText(link).then(()=>toast('Copy link แล้ว ✓','s')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=link; document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');toast('Copy link แล้ว ✓','s');}catch(e){toast('Copy ไม่ได้','e');}
+    document.body.removeChild(ta);
+  });
+}
+
+// CHAMPION ADMIN
+function renderAdminChampion(){
+  const cpc=document.getElementById('champ-points-current');
+  cpc.textContent=`ปัจจุบัน: ${S.championPoints} คะแนน`;
+  document.getElementById('champ-points').placeholder=String(S.championPoints);
+
+  const el=document.getElementById('admin-champion-picks');
+  if(!S.players.length){el.innerHTML='<div class="empty">ยังไม่มีผู้เล่น</div>';return;}
+  const locked=championLocked();
+  el.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:10px">สถานะ: ${locked?'🔒 Lock แล้ว':`⏰ เปิดให้แก้ไขจนถึง ${firstMatchDate()?thaiDate(firstMatchDate()):'-'}`}</div>`+
+  S.players.map(p=>{
+    const ch=S.champions[p.id];
+    const elim=ch&&S.eliminatedTeams.includes(ch);
+    return`<div class="link-row">
+<div class="link-name">${p.name}</div>
+<div style="flex:2;font-size:13px;min-width:140px">${ch?`<span style="color:${elim?'var(--text3)':'var(--gold)'}">${gf(ch)} ${ch}${elim?' (ตกรอบ)':''}</span>`:`<span style="color:var(--text3)">ยังไม่ทาย</span>`}</div>
+</div>`;
+  }).join('') + `<div class="card" style="margin-top:14px">
+<div style="font-size:14px;font-weight:600;margin-bottom:10px">ทีมที่ตกรอบแล้ว</div>
+<div style="font-size:12px;color:var(--text2);margin-bottom:10px">เลือกทีมที่ตกรอบ — ทายไว้ของใครเป็นทีมนั้นจะแสดงเป็นสีเทา</div>
+<div id="elim-team-list" class="champ-list"></div>
+</div>`;
+  renderEliminateList();
+}
+function renderEliminateList(){
+  const el=document.getElementById('elim-team-list');
+  if(!el) return;
+  const teams=getAllTeamsInTournament();
+  el.innerHTML=teams.map(t=>{
+    const elim=S.eliminatedTeams.includes(t);
+    return `<div class="champ-item ${elim?'selected':''}" onclick="toggleEliminate('${t.replace(/'/g,"\\'")}')" style="${elim?'background:rgba(192,57,43,.15);border-color:var(--red);color:var(--red-light)':''}">
+<span class="champ-flag">${gf(t)}</span><span>${t}</span>
+${elim?'<div style="font-size:9px;margin-top:2px;opacity:.7">ตกรอบ</div>':''}
+</div>`;
+  }).join('');
+}
+async function toggleEliminate(team){
+  const i=S.eliminatedTeams.indexOf(team);
+  if(i>-1) S.eliminatedTeams.splice(i,1);
+  else S.eliminatedTeams.push(team);
+  await saveSetting('eliminatedTeams', S.eliminatedTeams);
+  renderAdminChampion(); renderLeaderboard(); renderTablePage();
+  toast(i>-1?`${team} กลับเข้ารอบ`:`${team} ตกรอบ`,'g');
+}
+async function saveChampionPoints(){
+  const v=parseInt(document.getElementById('champ-points').value);
+  if(isNaN(v)||v<0){toast('ใส่เลข ≥ 0','e');return;}
+  S.championPoints=v;
+  await saveSetting('championPoints', v);
+  renderAdminChampion();
+  toast(`ตั้งเป็น ${v} คะแนน`,'g');
+}
+
+// DETAIL
+function renderAdminDetail(){
+  const el=document.getElementById('admin-detail-content');
+  const matches=S.matches.filter(m=>S.results[m.id]);
+  if(!matches.length){el.innerHTML='<div class="empty">ยังไม่มีนัดที่มีผล</div>';return;}
+  let html='';
+  matches.forEach(m=>{
+    const r=S.results[m.id],mult=S.multipliers[m.id]||1;
+    html+=`<div class="card" style="margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px">
+<div><b>${gf(m.home)} ${m.home} vs ${m.away} ${gf(m.away)}</b><br>
+<span style="font-size:11px;color:var(--text2)">${thaiDate(m.date)}${mult>1?` · ✕${mult}`:''}</span></div>
+<div style="text-align:right"><div style="font-size:11px;color:var(--text3)">ผลจริง</div>
+<div style="font-size:20px;font-weight:600;color:var(--gold);font-family:'IBM Plex Mono',monospace">${r.home}–${r.away}</div></div>
+</div>`;
+    S.players.forEach(p=>{
+      const pred=(S.predictions[p.id]||{})[m.id];
+      if(!pred){html+=`<div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);gap:8px"><span style="width:110px;font-size:13px">${p.name}</span><span style="font-size:12px;color:var(--text3)">ไม่ได้ทาย</span></div>`;return;}
+      const pts=calcPts(m.id,pred.home,pred.away);
+      const cls=pts>=3?'badge-pts3':pts>=1?'badge-pts1':'badge-pts0';
+      html+=`<div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);gap:8px">
+<span style="width:110px;font-size:13px;font-weight:500">${p.name}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text2);flex:1">${pred.home}–${pred.away}</span>
+<span class="badge ${cls}">${pts>=3?'🎯 +'+pts:pts>=1?'✓ +'+pts:'✗ 0'}</span>
+</div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+// IMPORT PREVIEW
+function fetchPreview(){
+  const batch=DEMO_BATCHES[importBatchIdx%DEMO_BATCHES.length];
+  previewItems=batch.map((m,i)=>({...m,_pid:Date.now()+i}));
+  importBatchIdx++;
+  renderPreview();
+  toast(`ดึง ${previewItems.length} นัด · ตรวจสอบก่อนบันทึก`,'g');
+}
+function renderPreview(){
+  const el=document.getElementById('preview-list');
+  const actions=document.getElementById('preview-actions');
+  if(!previewItems.length){el.innerHTML='';actions.style.display='none';return;}
+  el.innerHTML=previewItems.map((m,i)=>`<div class="preview-card">
+<div class="preview-info">
+<div class="preview-teams">${gf(m.home)} ${m.home} vs ${m.away} ${gf(m.away)}</div>
+<div class="preview-meta">กลุ่ม ${m.group} · ${thaiDate(m.date)}</div>
+</div>
+<button class="preview-remove" onclick="removePreview(${i})" title="ลบออกจาก preview">✕</button>
+</div>`).join('');
+  actions.style.display='flex';
+}
+function removePreview(idx){ previewItems.splice(idx,1); renderPreview(); }
+function clearPreview(){ previewItems=[]; renderPreview(); }
+
+async function confirmImport(){
+  if(!previewItems.length){toast('ไม่มีข้อมูล','e');return;}
+  showLoadingOverlay(true);
+
+  // Archive matches with results
+  const toArchive=S.matches.filter(m=>S.results[m.id]);
+  for(const m of toArchive){
+    await archiveMatch(m.id);
+  }
+
+  // Add new matches
+  const newMatches=[];
+  for(const m of previewItems){
+    const saved = await saveMatch({home:m.home,away:m.away,group:m.group,date:m.date});
+    if(saved) newMatches.push(saved);
+  }
+
+  previewItems=[]; renderPreview();
+  await load(); // reload everything from Supabase
+  showLoadingOverlay(false);
+  renderAdmin(); renderPredict(); renderLeaderboard(); renderTablePage(); populateStatsSelects();
+  toast(`เพิ่ม ${newMatches.length} นัด · Archive ${toArchive.length} นัดเดิม`,'s');
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showPage(page, btn){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('#main-nav .nav-tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('active');
+  if(page==='leaderboard') renderLeaderboard();
+  if(page==='table') renderTablePage();
+  if(page==='stats') populateStatsSelects();
+  if(page==='admin'&&document.getElementById('admin-panel').style.display==='block') renderAdmin();
+}
+function showSubTab(section, tab, btn){
+  let parent;
+  if(section==='admin') parent=document.getElementById('admin-panel');
+  else if(section==='predict') parent=document.getElementById('matches-area');
+  else parent=document.getElementById('page-'+section);
+
+  parent.querySelectorAll(':scope > .sub-page').forEach(e=>e.classList.remove('active'));
+  parent.querySelectorAll(':scope > .sub-tabs > .sub-tab').forEach(e=>e.classList.remove('active'));
+
+  const targetId=section==='predict'?('predict-'+tab):(section+'-'+tab);
+  document.getElementById(targetId).classList.add('active');
+  btn.classList.add('active');
+
+  if(section==='admin'){
+    if(tab==='matches') renderAdminMatches();
+    if(tab==='results') renderAdminResults();
+    if(tab==='players') renderAdminPlayers();
+    if(tab==='champion') renderAdminChampion();
+    if(tab==='detail') renderAdminDetail();
+  }
+  if(section==='table') renderTablePage();
+  if(section==='stats') populateStatsSelects();
+}
+
+// TOAST
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+(type||''); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+(async ()=>{
+  await load();
+  setupRealtime();
+  if(S.currentPlayer) renderPredict();
+  else{
+    if(S.players.length) showSelectForm();
+  }
+  renderLeaderboard();
+})();
+</script>
+</body>
+</html>
