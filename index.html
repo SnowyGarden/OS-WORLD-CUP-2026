@@ -1480,7 +1480,7 @@ ${r?`<span class="badge badge-done">✓ ${r.home}–${r.away}</span>`:''}
   }).join('');
 }
 
-function addMatch(){
+async function addMatch(){
   const ih=document.getElementById('new-home').value.trim();
   const ia=document.getElementById('new-away').value.trim();
   const th=findTeam(ih); const ta=findTeam(ia);
